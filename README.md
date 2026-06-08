@@ -1,0 +1,52 @@
+# LBC (Longevity Bio Care)
+
+AI 피부·노화 진단 기반 개인화 솔루션 플랫폼 (모바일 웹) — MVP
+
+> 전체 기획은 [`prd.md`](./prd.md), 작업 규칙은 [`CLAUDE.md`](./CLAUDE.md) 참고.
+
+## 현재 진행 상황
+
+- ✅ **P1 — 백엔드 스캐폴딩 + 진단 입력(기능 F1)**: 완료
+- ⬜ P2~P5: 예정
+
+## P1에서 만든 것
+
+사진을 받아 **등급("색소: 중등도(추정)") + 신뢰도**를 돌려주는 진단 API.
+(절대 점수가 아님 / 추론 전용 / 가중합 융합 없음)
+
+**진단 모델:** 이전 작업물의 학습된 **EfficientNet-B0**(NIA 피부 측정 데이터 학습)을
+재사용한다. 모델은 색소·주름·탄력·수분·모공을 0~1로 출력하고, 이를 **등급 구간**으로
+변환해 보여준다(점수화·합산하지 않음). 모델 파일이 없으면 임시 추론으로 자동 대체된다.
+- 모델 파일 위치: `backend/ai_models/face_model/face_efficientnet_b0_ft.pt`
+
+| API | 설명 |
+| --- | --- |
+| `GET /health` | 서버 상태 확인 |
+| `POST /diagnosis` | 이미지+설문+환경 → 진단 등급·품질Q 반환 |
+| `GET /diagnosis/{id}` | 저장된 진단 결과 조회 |
+
+## 실행 방법 (Windows)
+
+```powershell
+# 1) 백엔드 폴더로 이동
+cd "C:\kaist LBC project\backend"
+
+# 2) (최초 1회) 가상환경 만들고 패키지 설치
+python -m venv .venv
+# torch/torchvision은 CPU 전용 휠로 먼저 설치
+.\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 3) 서버 실행
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+실행 후 브라우저에서 **http://localhost:8000/docs** 접속 →
+버튼을 눌러 사진을 올리고 진단 결과를 직접 확인할 수 있습니다.
+
+## 테스트 실행
+
+```powershell
+cd "C:\kaist LBC project\backend"
+.\.venv\Scripts\python.exe -m pytest -v
+```

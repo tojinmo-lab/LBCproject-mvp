@@ -1,0 +1,19 @@
+# LBC 백엔드 P1 의존 패키지 (모두 오픈소스 라이선스)
+# 버전은 설치 환경(Python 3.14)에 맞춰 최신 호환본 사용.
+fastapi>=0.115            # 웹 API 프레임워크
+uvicorn[standard]>=0.34   # 서버 실행기
+sqlalchemy>=2.0           # DB ORM (SQLite 연결)
+pydantic>=2.10            # 입출력 데이터 검증
+python-multipart>=0.0.20  # 이미지 파일 업로드 처리
+pillow>=11.1              # 이미지 품질(Q) 산출용
+
+# AI① 진단 모델(추론 전용) — EfficientNet-B0
+# torch/torchvision은 CPU 전용 휠로 설치:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.12               # 딥러닝 추론 엔진(CPU)
+torchvision>=0.27         # 이미지 전처리·변환
+timm>=1.0                 # EfficientNet 모델 정의
+
+# 테스트
+pytest>=8.3
+httpx>=0.28               # 테스트에서 API 호출
