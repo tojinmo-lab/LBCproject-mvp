@@ -80,3 +80,38 @@ class RecommendationListOut(BaseModel):
     recommended: list[RecommendationItem] = Field(default_factory=list)
     reference: list[RecommendationItem] = Field(default_factory=list)
     message: str = ""
+
+
+# ── P3: 5블록 설득 리포트(F4) ────────────────────────────────────
+class ReportEvidence(BaseModel):
+    """④ 근거 블록 — 화이트리스트 출처만(LLM 미개입)."""
+
+    citations: list[str] = Field(default_factory=list)
+    evidence_tier: str = ""
+    note: str = ""
+
+
+class FiveBlockReport(BaseModel):
+    """5블록 설득 리포트."""
+
+    block1_diagnosis_link: str = Field(..., description="① 진단연결")
+    block2_efficacy: str = Field(..., description="② 효능")
+    block3_mechanism: str = Field(..., description="③ 원리+모식도")
+    block4_evidence: ReportEvidence = Field(..., description="④ 근거(출처만)")
+    block5_usage: str = Field(..., description="⑤ 사용맥락")
+    efficacy_allowed: bool = Field(..., description="효능 표현 허용 여부(기능성 심사품)")
+    review: dict = Field(default_factory=dict, description="검토 결과(승인·이슈)")
+    mode: str = Field("mock", description="real(실제 호출) | mock(키 없음)")
+
+
+class ReportGenerateRequest(BaseModel):
+    recommendation_id: str
+    force: bool = Field(False, description="캐시 무시하고 재생성")
+
+
+class ReportGenerateResponse(BaseModel):
+    recommendation_id: str
+    ingredient_name: str
+    target_indicator: str
+    report: FiveBlockReport
+    bridge_copy: str = Field("", description="1→2단계 전환 카피(납득의 다리)")
