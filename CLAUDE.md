@@ -64,3 +64,4 @@ MVP 목표는 **화장품 카테고리로 "진단 → 추천 → 설득 → 전�
 - 설치(최초 1회): `python -m venv .venv` → `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`
 - 실행: `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload` → http://localhost:8000/docs
 - 테스트: `.\.venv\Scripts\python.exe -m pytest -v`
+- 성분 적재(P2, 최초 1회): 프로젝트 루트에서 `backend\.venv\Scripts\python.exe data\seed_db.py`

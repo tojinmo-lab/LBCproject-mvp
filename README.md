@@ -7,7 +7,8 @@ AI 피부·노화 진단 기반 개인화 솔루션 플랫폼 (모바일 웹) �
 ## 현재 진행 상황
 
 - ✅ **P1 — 백엔드 스캐폴딩 + 진단 입력(기능 F1)**: 완료
-- ⬜ P2~P5: 예정
+- ✅ **P2 — 추천 엔진 + 화이트리스트(기능 F3)**: 완료
+- ⬜ P3~P5: 예정
 
 ## P1에서 만든 것
 
@@ -24,6 +25,14 @@ AI 피부·노화 진단 기반 개인화 솔루션 플랫폼 (모바일 웹) �
 | `GET /health` | 서버 상태 확인 |
 | `POST /diagnosis` | 이미지+설문+환경 → 진단 등급·품질Q 반환 |
 | `GET /diagnosis/{id}` | 저장된 진단 결과 조회 |
+| `POST /recommendations` | diagnosis_id → 추천/참고 성분 목록 산출 |
+| `GET /recommendations/{diagnosis_id}` | 저장된 추천 목록 조회 |
+
+## P2에서 만든 것
+
+진단 등급을 받아 **추천 성분(화이트리스트·근거 있음)**과 **참고 성분(근거 제한적)**을
+구분해 돌려주는 추천 엔진. 광고는 순위에 개입하지 않는다.
+- 성분 화이트리스트: `data/whitelist_cosmetic.csv` (색소·수분 핵심 성분 10개)
 
 ## 실행 방법 (Windows)
 
@@ -37,7 +46,12 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# 3) 서버 실행
+# 3) (최초 1회) 성분 화이트리스트를 DB에 적재
+cd "C:\kaist LBC project"
+backend\.venv\Scripts\python.exe data\seed_db.py
+
+# 4) 서버 실행
+cd "C:\kaist LBC project\backend"
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 

@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.database import init_db
-from app.routers import diagnosis
+from app.routers import diagnosis, recommendation
 
 
 @asynccontextmanager
@@ -34,3 +34,5 @@ def health() -> dict:
 
 # 진단 라우터 연결 (POST/GET /diagnosis)
 app.include_router(diagnosis.router)
+# 추천 라우터 연결 (POST/GET /recommendations)
+app.include_router(recommendation.router)
