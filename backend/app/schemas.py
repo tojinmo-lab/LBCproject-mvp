@@ -115,3 +115,24 @@ class ReportGenerateResponse(BaseModel):
     target_indicator: str
     report: FiveBlockReport
     bridge_copy: str = Field("", description="1→2단계 전환 카피(납득의 다리)")
+
+
+# ── P4: 광고 영역(AdListing) — 추천과 분리 ────────────────────────
+class AdListingOut(BaseModel):
+    """광고 1건. 항상 is_ad=true('광고' 라벨)."""
+
+    id: str
+    partner_name: str
+    category: str
+    content: dict = Field(default_factory=dict)
+    is_ad: bool = True
+
+    model_config = {"from_attributes": True}
+
+
+class AdListingResponse(BaseModel):
+    """카테고리별 광고 목록(추천과 별도)."""
+
+    category: str
+    label: str = Field("광고", description="항상 '광고' 라벨")
+    listings: list[AdListingOut] = Field(default_factory=list)

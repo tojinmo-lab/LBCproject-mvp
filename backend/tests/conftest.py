@@ -49,8 +49,24 @@ def _seed_ingredients(session) -> None:
     session.commit()
 
 
+def _seed_ads(session) -> None:
+    """광고(AdListing) 샘플을 테스트 DB에 적재한다(P4 — 병원은 월정액만)."""
+    from app.models import AdListing
+
+    ads = [
+        AdListing(partner_name="더핏 웰니스짐", category="운동·웰니스",
+                  billing_type="월정액", content={"title": "운동 클래스"}),
+        AdListing(partner_name="글로우 에스테틱", category="에스테틱",
+                  billing_type="월정액", content={"title": "수분 관리"}),
+        AdListing(partner_name="한빛 피부과", category="병원",
+                  billing_type="월정액", content={"title": "상담 안내"}),
+    ]
+    session.add_all(ads)
+    session.commit()
+
+
 @contextmanager
-def _build_client(tmp_path, seed: bool):
+def _build_client(tmp_path, seed: bool, seed_ads: bool = False):
     db_file = tmp_path / "test.db"
     engine = create_engine(
         f"sqlite:///{db_file}", connect_args={"check_same_thread": False}
@@ -58,10 +74,13 @@ def _build_client(tmp_path, seed: bool):
     TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     Base.metadata.create_all(bind=engine)
 
-    if seed:
+    if seed or seed_ads:
         s = TestingSession()
         try:
-            _seed_ingredients(s)
+            if seed:
+                _seed_ingredients(s)
+            if seed_ads:
+                _seed_ads(s)
         finally:
             s.close()
 
@@ -89,6 +108,13 @@ def client(tmp_path):
 def seeded_client(tmp_path):
     """화이트리스트 성분이 적재된 임시 DB 클라이언트(추천 테스트용)."""
     with _build_client(tmp_path, seed=True) as c:
+        yield c
+
+
+@pytest.fixture
+def client_with_ads(tmp_path):
+    """성분 + 광고가 적재된 클라이언트(P4 광고 분리 테스트용)."""
+    with _build_client(tmp_path, seed=True, seed_ads=True) as c:
         yield c
 
 

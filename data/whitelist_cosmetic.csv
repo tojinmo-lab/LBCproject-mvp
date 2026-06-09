@@ -1,7 +1,10 @@
 name,inci,category,targets,evidence_tier,is_whitelisted,source_refs,note
-나이아신아마이드,Niacinamide,화장품,색소;수분,A,true,식약처 기능성화장품 고시(미백);CIR Final Report,미백 기능성 고시 성분이며 보습 보조에도 활용
+나이아신아마이드,Niacinamide,화장품,색소;수분;모공,A,true,식약처 기능성화장품 고시(미백);CIR Final Report,미백 기능성 고시 성분이며 보습·모공 보조에도 활용
 알부틴,Arbutin,화장품,색소,A,true,식약처 기능성화장품 고시(미백),티로시나아제 억제 계열 미백 고시 성분
 비타민C(아스코르빈산),Ascorbic Acid,화장품,색소,B,true,CIR Final Report;PubMed 리뷰,항산화·멜라닌 생성 억제 관련 공개 문헌
+레티놀,Retinol,화장품,주름;탄력,A,true,식약처 기능성화장품 고시(주름개선);CIR Final Report,주름개선 기능성 고시 성분
+아데노신,Adenosine,화장품,주름,A,true,식약처 기능성화장품 고시(주름개선),주름개선 기능성 고시 성분
+팔미토일펜타펩타이드,Palmitoyl Pentapeptide-4,화장품,탄력;주름,B,true,CIR Final Report,탄력·주름 관련 공개 안전성 자료
 히알루론산,Sodium Hyaluronate,화장품,수분,A,true,식약처 화장품 원료 기준;CIR Final Report,대표 보습 성분(수분 보유)
 판테놀,Panthenol,화장품,수분,B,true,CIR Final Report,장벽 보습·진정 보조 관련 공개 안전성 자료
 세라마이드,Ceramide NP,화장품,수분,B,true,CIR Final Report,피부 장벽 구성 지질 보습 성분

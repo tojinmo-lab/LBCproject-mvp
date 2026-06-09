@@ -2,8 +2,10 @@
 
 P1: User / Diagnosis / SurveyResponse / EnvFactor
 P2: Ingredient / Recommendation 추가
-(AdListing·FeedbackEvent는 P3 이후)
+P4: AdListing 추가 (광고 영역 — 추천과 물리 분리)
+(FeedbackEvent는 P5)
 """
+from app.models.ad_listing import AdListing
 from app.models.diagnosis import Diagnosis
 from app.models.env_factor import EnvFactor
 from app.models.ingredient import Ingredient
@@ -18,4 +20,5 @@ __all__ = [
     "EnvFactor",
     "Ingredient",
     "Recommendation",
+    "AdListing",
 ]

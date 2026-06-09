@@ -186,6 +186,24 @@ def test_non_whitelist_never_misclassified_as_recommended(seeded_session):
     assert recommended_names.isdisjoint(reference_names)  # 중복 분류 금지
 
 
+def test_core_concern_ingredients_come_first(seeded_session):
+    """핵심 고민(가장 심한 지표)에 맞는 성분이 추천 목록 맨 위에 온다."""
+    # 색소가 가장 심각(중증), 수분은 약함(보통)
+    scores = {
+        "색소": "중증",
+        "수분": "보통",
+        "주름": "양호",
+        "탄력": "양호",
+        "모공": "양호",
+    }
+    result = recommender.generate(seeded_session, "diag-core", scores)
+
+    # 핵심 고민 1순위는 색소
+    assert result["concern_indicators"][0] == "색소"
+    # 추천 1순위 성분도 색소를 겨냥한 것이어야 한다
+    assert result["recommended"][0]["target_indicator"] == "색소"
+
+
 def test_get_recommendations_after_create(seeded_client):
     """생성한 추천 목록을 다시 조회할 수 있다."""
     diag = seeded_client.post(

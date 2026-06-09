@@ -152,6 +152,25 @@ def test_get_diagnosis_by_id(client):
     assert res.json()["scores"] == created["scores"]
 
 
+def test_survey_adjust_uses_history_and_sensitivity():
+    """[설계 제약 2] Stage1 보정이 기왕력·민감도까지 규칙 기반으로 반영한다."""
+    from app.services.survey_adjust import adjust
+
+    scores = {"색소": "경도", "수분": "보통", "주름": "양호", "탄력": "양호", "모공": "양호"}
+    confidence = {k: "보통" for k in scores}
+    result = adjust(
+        scores,
+        confidence,
+        {"피부타입": "건성", "민감도": "높음", "기왕력": "색소(기미·잡티)"},
+    )
+    # 색소 기왕력 → 색소 한 단계 상향(경도→중등도)
+    assert result["scores"]["색소"] == "중등도"
+    # 건성 → 수분 한 단계 건조(보통→낮음)
+    assert result["scores"]["수분"] == "낮음"
+    # 민감도 높음 메모가 남는다(점수 융합 아님)
+    assert any("민감도" in n for n in result["notes"])
+
+
 @pytest.mark.skipif(
     not _MODEL_PATH.exists(), reason="학습된 모델 파일이 없으면 건너뜀(임시 추론 사용)"
 )

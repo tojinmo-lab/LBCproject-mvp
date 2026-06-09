@@ -61,6 +61,14 @@ def generate(
     sun = str(context.get("햇빛노출", "")).strip()
     sun_boost = 1 if sun in {"많음", "높음"} else 0
 
+    # 지표별 '관리 강도'(맥락 반영). 핵심 고민 정렬과 추천 정렬에 함께 쓴다.
+    effective_sev = {
+        ind: w + (sun_boost if ind == "색소" else 0) for ind, w in concerns.items()
+    }
+    # 핵심 고민: 강도 높은 순. 추천도 이 순서를 1순위 키로 따라간다.
+    concern_order = sorted(concerns.keys(), key=lambda k: -effective_sev[k])
+    concern_rank = {ind: i for i, ind in enumerate(concern_order)}
+
     # 후보 수집: 관심 지표를 targets에 포함하는 모든 성분
     all_ingredients = db.query(Ingredient).all()
 
@@ -70,19 +78,15 @@ def generate(
         matched = [ind for ind in concerns if ind in targets]
         if not matched:
             continue
-        # 한 성분이 여러 지표에 걸리면, 가장 강도 높은 지표를 대표로
-        best_ind = max(matched, key=lambda ind: concerns[ind])
-        sev = concerns[best_ind]
-        if best_ind == "색소":
-            sev += sun_boost  # 맥락 가중(정렬 순서에만 영향)
+        # 한 성분이 여러 지표에 걸리면, '핵심 고민에 더 가까운' 지표를 대표로
+        best_ind = min(matched, key=lambda ind: concern_rank[ind])
         tier_w = _TIER_WEIGHT.get(ing.evidence_tier, 1)
-        cand = {
+        candidates[ing.id] = {
             "ingredient": ing,
             "target_indicator": best_ind,
-            "_sev": sev,
+            "_rank": concern_rank[best_ind],  # 핵심 고민 순위(작을수록 먼저)
             "_tier": tier_w,
         }
-        candidates[ing.id] = cand
 
     # 추천(화이트리스트)과 참고로 분리
     recommended_raw = [
@@ -93,10 +97,10 @@ def generate(
     ]
 
     def _sort(items: list[dict]) -> list[dict]:
-        # 강도 desc, 근거 desc, 이름 asc
+        # 핵심 고민 순서 → 근거 등급 desc → 이름 asc
         return sorted(
             items,
-            key=lambda c: (-c["_sev"], -c["_tier"], c["ingredient"].name),
+            key=lambda c: (c["_rank"], -c["_tier"], c["ingredient"].name),
         )
 
     recommended_raw = _sort(recommended_raw)
@@ -129,7 +133,7 @@ def generate(
         rank += 1
 
     return {
-        "concern_indicators": list(concerns.keys()),
+        "concern_indicators": concern_order,  # 위에서 계산한 핵심 고민 순서
         "recommended": recommended,
         "reference": reference,
     }

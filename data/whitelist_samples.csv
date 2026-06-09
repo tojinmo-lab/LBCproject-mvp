@@ -1,0 +1,5 @@
+name,inci,category,targets,evidence_tier,is_whitelisted,source_refs,note
+비타민C(건기식),Ascorbic Acid,건강기능식품,색소,B,true,식약처 건강기능식품 기능성원료 고시,항산화 관련 (샘플)
+저분자콜라겐펩타이드,Collagen Peptide,건강기능식품,탄력;수분,B,true,식약처 건강기능식품 기능성원료 고시,피부 보습 관련 (샘플)
+LED마스크,LED Device,뷰티디바이스,주름;탄력,C,false,제조사 제공 자료(근거 제한적),근거 제한적 — 참고 (샘플)
+갈바닉기기,Galvanic Device,뷰티디바이스,탄력,C,false,제조사 제공 자료(근거 제한적),근거 제한적 — 참고 (샘플)

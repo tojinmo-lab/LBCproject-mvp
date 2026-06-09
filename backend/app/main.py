@@ -6,9 +6,10 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
-from app.routers import diagnosis, recommendation, reports
+from app.routers import diagnosis, listings, recommendation, reports
 
 
 @asynccontextmanager
@@ -25,6 +26,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# 프론트엔드(Vite 개발 서버 등)에서 호출할 수 있도록 CORS 허용 (로컬 데모용)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # MVP/키오스크 로컬 데모 — 모든 출처 허용
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 @app.get("/health", tags=["system"])
 def health() -> dict:
@@ -38,3 +48,5 @@ app.include_router(diagnosis.router)
 app.include_router(recommendation.router)
 # 설득 리포트 라우터 연결 (POST /reports/generate)
 app.include_router(reports.router)
+# 광고 라우터 연결 (GET /listings) — 추천과 분리
+app.include_router(listings.router)
