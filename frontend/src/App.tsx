@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { generateReport, postDiagnosis, postRecommendations } from "./api";
+import { generateReport, logFeedback, postDiagnosis, postRecommendations } from "./api";
 import type { DiagnosisResult, RecommendationList } from "./types";
 import { Character, PhoneFrame } from "./ui";
 import { S001Onboarding } from "./screens/S001_Onboarding";
@@ -8,6 +8,8 @@ import { S003Survey } from "./screens/S003_Survey";
 import { S004Report1 } from "./screens/S004_Report1";
 import { S005Hub } from "./screens/S005_Hub";
 import { S006Detail } from "./screens/S006_Detail";
+import { S007MyPage } from "./screens/S007_MyPage";
+import { S008ReDiagnosis } from "./screens/S008_ReDiagnosis";
 
 type Step =
   | "onboarding"
@@ -17,6 +19,8 @@ type Step =
   | "report1"
   | "hub"
   | "detail"
+  | "mypage"
+  | "compare"
   | "error";
 
 export function App() {
@@ -29,6 +33,7 @@ export function App() {
   const [errMsg, setErrMsg] = useState("");
   const [stage1, setStage1] = useState<Record<string, string>>({});
   const [stage24, setStage24] = useState<Record<string, string>>({});
+  const [prevDiagId, setPrevDiagId] = useState<string | null>(null);
 
   async function runAnalysis(
     s1: Record<string, string>,
@@ -39,6 +44,7 @@ export function App() {
     setStage24(s24);
     const stage1 = s1;
     const stage2_4 = s24;
+    const prev = diagnosis?.id ?? null; // 재진단이면 직전 진단을 보관
     setStep("loading");
     try {
       const diag = await postDiagnosis(file, stage1, stage2_4);
@@ -47,6 +53,7 @@ export function App() {
         setStep("error");
         return;
       }
+      setPrevDiagId(prev);
       setDiagnosis(diag);
       const rec = await postRecommendations(diag.id);
       setRecs(rec);
@@ -105,7 +112,10 @@ export function App() {
         bridge={bridge}
         stage1={stage1}
         context={stage24}
-        onNext={() => setStep("hub")}
+        onNext={() => {
+          logFeedback("조회", null, { scope: "솔루션허브" }); // 1→2단계 전환 기록
+          setStep("hub");
+        }}
       />
     );
 
@@ -114,6 +124,7 @@ export function App() {
       <S005Hub
         recommendations={recs}
         onSelectCategory={(c) => { setCategory(c); setStep("detail"); }}
+        onMyPage={() => setStep("mypage")}
       />
     );
 
@@ -123,6 +134,26 @@ export function App() {
         category={category}
         recommendations={recs}
         onBack={() => setStep("hub")}
+      />
+    );
+
+  if (step === "mypage" && diagnosis)
+    return (
+      <S007MyPage
+        diagnosis={diagnosis}
+        hasPrev={!!prevDiagId}
+        onRestart={() => { setFile(null); setStep("capture"); }}
+        onCompare={() => setStep("compare")}
+        onBack={() => setStep("hub")}
+      />
+    );
+
+  if (step === "compare" && diagnosis && prevDiagId)
+    return (
+      <S008ReDiagnosis
+        current={diagnosis.id}
+        previous={prevDiagId}
+        onBack={() => setStep("mypage")}
       />
     );
 

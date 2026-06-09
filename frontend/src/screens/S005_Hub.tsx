@@ -11,9 +11,11 @@ const INFO_CATEGORIES = ["시술"];
 export function S005Hub({
   recommendations,
   onSelectCategory,
+  onMyPage,
 }: {
   recommendations: RecommendationList;
   onSelectCategory: (category: string) => void;
+  onMyPage: () => void;
 }) {
   const [ads, setAds] = useState<Record<string, AdListing[]>>({});
 
@@ -87,6 +89,7 @@ export function S005Hub({
         ))}
       </div>
       <p className="muted">광고는 추천 순위에 영향을 주지 않습니다.</p>
+      <button className="btn btn--ghost" onClick={onMyPage}>마이페이지 · 미션 ›</button>
     </PhoneFrame>
   );
 }

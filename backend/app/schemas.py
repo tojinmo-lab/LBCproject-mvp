@@ -136,3 +136,49 @@ class AdListingResponse(BaseModel):
     category: str
     label: str = Field("광고", description="항상 '광고' 라벨")
     listings: list[AdListingOut] = Field(default_factory=list)
+
+
+# ── P5: 피드백(F6) ───────────────────────────────────────────────
+class FeedbackRequest(BaseModel):
+    """사용자 액션 1건 기록."""
+
+    event_type: str = Field(..., description="조회|클릭|구매|미션완료|만족도|재진단변화")
+    recommendation_id: str | None = Field(None, description="추천 ID(광고 아님)")
+    user_id: str | None = None
+    value: dict = Field(default_factory=dict, description="만족도(👍/👎)·미션명 등")
+
+
+class FeedbackOut(BaseModel):
+    id: str
+    event_type: str
+    recommendation_id: str | None = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class RecoStat(BaseModel):
+    """(상태→추천)별 기초 집계 한 줄."""
+
+    indicator: str
+    ingredient: str
+    views: int = 0
+    clicks: int = 0
+    purchases: int = 0
+    adoption_rate: float = Field(0.0, description="채택률 = (클릭+구매)/조회")
+    satisfaction_up: int = 0
+    satisfaction_total: int = 0
+    satisfaction_rate: float = Field(0.0, description="만족도 = 👍/(👍+👎)")
+
+
+class FeedbackStats(BaseModel):
+    total_events: int = 0
+    by_recommendation: list[RecoStat] = Field(default_factory=list)
+    note: str = "피드백은 추천·설명 개선에만 사용하며, 진단 모델 재학습에 쓰지 않습니다."
+
+
+# ── P5: 재진단 변화추적(F8) ──────────────────────────────────────
+class CompareResponse(BaseModel):
+    comparable: bool
+    message: str = ""
+    changes: dict = Field(default_factory=dict, description="지표별 변화(이전→현재)")

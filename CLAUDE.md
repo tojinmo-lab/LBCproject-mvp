@@ -68,6 +68,9 @@ MVP 목표는 **화장품 카테고리로 "진단 → 추천 → 설득 → 전�
 
 ### 프론트엔드 (P4~)
 - 위치: `frontend/`
-- 설치(최초 1회): `npm install`
+- 설치(최초 1회): `npm install` (PowerShell에선 `npm.cmd`)
 - 실행: `npm run dev` → http://localhost:5173 (백엔드 8000 필요)
-- 빌드: `npm run build`
+- 빌드: `npm run build` · 테스트: `npm test`
+
+### 키오스크 단독 실행 (P5)
+- 프로젝트 루트의 `run_demo.bat` 더블클릭 → 백엔드+프론트 동시 실행 + 브라우저 자동 오픈

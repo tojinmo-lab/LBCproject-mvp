@@ -9,13 +9,28 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
-from app.routers import diagnosis, listings, recommendation, reports
+from app.routers import (
+    compare,
+    diagnosis,
+    feedback,
+    listings,
+    recommendation,
+    reports,
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """서버가 켜질 때 DB 표를 준비한다(없으면 생성)."""
+    """서버가 켜질 때 DB 표를 준비하고(없으면 생성), 비어 있으면 자동 적재한다."""
     init_db()
+    from app.database import SessionLocal
+    from app.services.seed import auto_seed
+
+    db = SessionLocal()
+    try:
+        auto_seed(db)
+    finally:
+        db.close()
     yield
 
 
@@ -42,6 +57,8 @@ def health() -> dict:
     return {"status": "ok", "service": "LBC API", "phase": "P1"}
 
 
+# 재진단 비교 라우터 — /diagnosis/{id}보다 먼저 등록(경로 충돌 방지)
+app.include_router(compare.router)
 # 진단 라우터 연결 (POST/GET /diagnosis)
 app.include_router(diagnosis.router)
 # 추천 라우터 연결 (POST/GET /recommendations)
@@ -50,3 +67,5 @@ app.include_router(recommendation.router)
 app.include_router(reports.router)
 # 광고 라우터 연결 (GET /listings) — 추천과 분리
 app.include_router(listings.router)
+# 피드백 라우터 연결 (POST /feedback, GET /feedback/stats)
+app.include_router(feedback.router)

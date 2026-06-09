@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { generateReport } from "../api";
+import { generateReport, logFeedback } from "../api";
 import type { RecommendationItem, RecommendationList, ReportResponse } from "../types";
 import { PhoneFrame, Tag } from "../ui";
 
@@ -25,9 +25,12 @@ function IngredientCard({ item }: { item: RecommendationItem }) {
   const [showProd, setShowProd] = useState(false);
   const isReco = item.type === "추천";
 
+  const [sat, setSat] = useState<string>("");
+
   async function toggle() {
     const next = !open;
     setOpen(next);
+    if (next) logFeedback("조회", item.id); // 성분 상세 조회 기록
     if (next && !report) {
       setLoading(true);
       try {
@@ -38,6 +41,11 @@ function IngredientCard({ item }: { item: RecommendationItem }) {
         setLoading(false);
       }
     }
+  }
+
+  function rate(up: boolean) {
+    setSat(up ? "up" : "down");
+    logFeedback("만족도", item.id, { rating: up ? "up" : "down" });
   }
 
   return (
@@ -90,7 +98,13 @@ function IngredientCard({ item }: { item: RecommendationItem }) {
               </div>
               {isReco && (
                 <>
-                  <button className="btn" onClick={() => setShowProd(!showProd)}>
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      if (!showProd) logFeedback("클릭", item.id); // 제품 보기 클릭
+                      setShowProd(!showProd);
+                    }}
+                  >
                     {showProd ? "제품 닫기" : "제품 보기 →"}
                   </button>
                   {showProd && (
@@ -105,7 +119,8 @@ function IngredientCard({ item }: { item: RecommendationItem }) {
                               <div className="muted">{p.price}</div>
                             </div>
                             <a className="btn btn--ghost" style={{ width: "auto", padding: "8px 12px", textDecoration: "none" }}
-                               href={p.url} target="_blank" rel="noreferrer">
+                               href={p.url} target="_blank" rel="noreferrer"
+                               onClick={() => logFeedback("구매", item.id, { mall: p.mall })}>
                               구매하기 ↗
                             </a>
                           </div>
@@ -116,6 +131,16 @@ function IngredientCard({ item }: { item: RecommendationItem }) {
                   )}
                 </>
               )}
+
+              {/* 만족도 수집(👍/👎) → FeedbackEvent(만족도) */}
+              <div className="card card--soft" style={{ marginTop: 8 }}>
+                <span style={{ fontSize: 13 }}>이 추천이 도움이 됐나요?</span>{" "}
+                <button className="btn--link" style={{ fontSize: 18 }}
+                        onClick={() => rate(true)}>{sat === "up" ? "👍✓" : "👍"}</button>
+                <button className="btn--link" style={{ fontSize: 18 }}
+                        onClick={() => rate(false)}>{sat === "down" ? "👎✓" : "👎"}</button>
+                {sat && <span className="muted"> 피드백 감사합니다!</span>}
+              </div>
             </>
           )}
         </div>
